@@ -4,6 +4,7 @@ import React, { useState, useEffect, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Icon } from "@iconify/react";
 import { invalidateOrganizerDashboardCache } from "@/lib/organizerCache";
+import { clearScheduleCap } from "@/features/organizer-dashboard/utils/eventSchedule";
 import EventProgramEditor, { type EventProgramSessionDraft } from "@/components/Organizer/EventProgramEditor";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "https://api.arthhwise.com/api";
@@ -477,6 +478,9 @@ function CreateOrEditEventForm() {
         setProgramRetryPayload(null);
       }
 
+      if (isEditMode && editId && typeof window !== "undefined") {
+        clearScheduleCap(editId, window.localStorage);
+      }
       invalidateOrganizerDashboardCache();
       router.push("/organizer/dashboard");
     } catch (err: any) {
@@ -494,6 +498,9 @@ function CreateOrEditEventForm() {
     try {
       await attachSimulationProfile(createdScenarioEventId);
       setCreatedScenarioEventId(null);
+      if (isEditMode && editId && typeof window !== "undefined") {
+        clearScheduleCap(editId, window.localStorage);
+      }
       invalidateOrganizerDashboardCache();
       router.push("/organizer/dashboard");
     } catch (err: any) {
@@ -517,6 +524,9 @@ function CreateOrEditEventForm() {
       if (!response.ok || !result.success) throw new Error(result.message || "Could not attach the event sessions.");
       setCreatedProgramEventId(null);
       setProgramRetryPayload(null);
+      if (isEditMode && editId && typeof window !== "undefined") {
+        clearScheduleCap(editId, window.localStorage);
+      }
       invalidateOrganizerDashboardCache();
       router.push("/organizer/dashboard");
     } catch (error: any) {
