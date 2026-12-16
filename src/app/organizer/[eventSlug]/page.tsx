@@ -4,6 +4,7 @@ import React, { useState, useEffect, useCallback } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { Icon } from "@iconify/react";
 import EventStockUniversePanel from "@/components/Organizer/EventStockUniversePanel";
+import EventSchedulePanel from "@/features/organizer-dashboard/components/EventSchedulePanel";
 import EventSessionStatus from "@/features/organizer-dashboard/components/EventSessionStatus";
 import MarketSourceBadge from "@/features/organizer-dashboard/components/MarketSourceBadge";
 import { useOrganizerParticipants } from "@/features/organizer-dashboard/hooks/useOrganizerParticipants";
@@ -400,6 +401,12 @@ export default function EventOrganizerControlPanel() {
       setAnnouncementTitle(`Trading Limit Warning: Max ${maxTrades} Trades/Day`);
       setAnnouncementDescription(
         `Notice: You have exceeded the daily ceiling of ${maxTrades} trades for today. Further trades today may lead to immediate disqualification. Please manage your positions accordingly.`
+      );
+    } else if (scriptKey === "NO_PENNY_STOCKS_UNDER_5") {
+      const minPrice = script?.config?.minStockPrice || 5;
+      setAnnouncementTitle(`Penny Stock Warning: Holdings Below ₹${minPrice} Prohibited`);
+      setAnnouncementDescription(
+        `Notice: Your portfolio currently holds equity stock(s) priced below ₹${minPrice} per share. Holding penny stocks under ₹${minPrice} violates competition rules. Please exit these positions immediately to avoid disqualification.`
       );
     } else {
       setAnnouncementTitle(`Rule Violation Notice: ${script?.title || "Trading Rules"}`);
@@ -851,6 +858,16 @@ export default function EventOrganizerControlPanel() {
       {/* Main Content Area */}
       <main className="max-w-7xl mx-auto mt-6">
         <EventSessionStatus event={eventData} />
+        <EventSchedulePanel
+          apiBaseUrl={API_BASE_URL}
+          event={eventData}
+          passcode={passcode}
+          onUpdated={(updated) => {
+            if (updated) {
+              setEventData((prev: any) => (prev ? { ...prev, ...updated } : prev));
+            }
+          }}
+        />
         <EventStockUniversePanel event={eventData} token={passcode} onUpdated={fetchDashboardData} />
         {participantError && (
           <p role="alert" className="mb-4 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-700 dark:text-amber-300">

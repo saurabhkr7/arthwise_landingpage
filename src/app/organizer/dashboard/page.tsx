@@ -9,6 +9,7 @@ import {
   invalidateOrganizerDashboardCache,
 } from "@/lib/organizerCache";
 import { useOrganizerEvents } from "@/features/organizer-dashboard/hooks/useOrganizerEvents";
+import { formatScheduleDateTime } from "@/features/organizer-dashboard/utils/eventSchedule";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "https://api.arthhwise.com/api";
 
@@ -384,9 +385,20 @@ export default function OrganizerDashboard() {
                     </div>
                   </div>
 
+                  <div className="grid grid-cols-2 gap-4 text-xs pt-3 border-t border-grey/10 dark:border-white/10">
+                    <div>
+                      <span className="text-muted dark:text-white/50 block font-semibold">Start Time</span>
+                      <span className="text-midnight_text dark:text-white font-semibold block">{formatScheduleDateTime(event.startTime)}</span>
+                    </div>
+                    <div>
+                      <span className="text-muted dark:text-white/50 block font-semibold">End Time</span>
+                      <span className="text-midnight_text dark:text-white font-semibold block">{formatScheduleDateTime(event.endTime)}</span>
+                    </div>
+                  </div>
+
                   <div className="text-xs pt-3 border-t border-grey/10 dark:border-white/10 flex justify-between items-center text-muted dark:text-white/60">
                     <span>Passcode: <code className="font-mono text-primary font-bold">{event.passcode}</code></span>
-                    <span className="text-[11px]">{new Date(event.startTime).toLocaleDateString()}</span>
+                    <span className="text-[11px]">{event.status}</span>
                   </div>
                 </div>
 
