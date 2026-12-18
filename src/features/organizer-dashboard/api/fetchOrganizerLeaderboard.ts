@@ -1,5 +1,7 @@
 export type OrganizerParticipant = {
-  userId: string;
+  userId: string | null;
+  participantId?: string;
+  accountAvailable?: boolean;
   [field: string]: any;
 };
 
@@ -28,7 +30,7 @@ async function fetchCompleteList({
   apiBaseUrl, eventId, token, signal, fetchImpl = fetch,
 }: Options): Promise<OrganizerLeaderboard> {
   const participants: OrganizerParticipant[] = [];
-  const seenUserIds = new Set<string>();
+  const seenParticipantKeys = new Set<string>();
   let totalParticipants: number | undefined;
 
   do {
@@ -56,13 +58,14 @@ async function fetchCompleteList({
       throw new ParticipantListChangedError();
     }
     for (const participant of body.leaderboard) {
-      if (typeof participant?.userId !== "string" || !participant.userId) {
-        throw new Error("The server returned a participant without an account ID.");
-      }
+      const userId = typeof participant?.userId === "string" ? participant.userId : "";
+      const participantId = typeof participant?.participantId === "string" ? participant.participantId : "";
+      if (!userId && !participantId) throw new Error("The server returned a participant without an identifier.");
+      const key = userId ? `user:${userId}` : `participant:${participantId}`;
       // Ranking can move between HTTP pages. Never publish a list that silently
       // duplicates one participant and omits another; retry the whole read once.
-      if (seenUserIds.has(participant.userId)) throw new ParticipantListChangedError();
-      seenUserIds.add(participant.userId);
+      if (seenParticipantKeys.has(key)) throw new ParticipantListChangedError();
+      seenParticipantKeys.add(key);
       participants.push(participant);
     }
     if (participants.length > totalParticipants!) throw new ParticipantListChangedError();

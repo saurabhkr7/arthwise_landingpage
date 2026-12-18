@@ -1950,7 +1950,7 @@ export default function EventOrganizerControlPanel() {
                     {paginatedParticipants.map((student) => {
                       const isGain = (student.returnPercent || 0) >= 0;
                       return (
-                        <tr key={student.userId || student.rank} className="hover:bg-gray-50 dark:hover:bg-white/5 transition">
+                        <tr key={student.participantId || student.userId || student.rank} className="hover:bg-gray-50 dark:hover:bg-white/5 transition">
                           <td className="py-3.5 px-4 font-black text-midnight_text dark:text-white">
                             {student.rank === 1 ? "🥇 1" : student.rank === 2 ? "🥈 2" : student.rank === 3 ? "🥉 3" : `#${student.rank}`}
                           </td>
@@ -1959,7 +1959,10 @@ export default function EventOrganizerControlPanel() {
                               {student.customFieldValues?.[field.fieldKey] || ""}
                             </td>
                           ))}
-                          <td className="py-3.5 px-4 font-bold text-midnight_text dark:text-white">{student.displayName}</td>
+                          <td className="py-3.5 px-4 font-bold text-midnight_text dark:text-white">
+                            {student.displayName}
+                            {(!student.userId || student.accountAvailable === false) && <span className="ml-2 text-xs text-muted">Account unavailable</span>}
+                          </td>
                           <td className="py-3.5 px-4 text-right font-mono text-muted dark:text-white/80">{student.openHoldingsCount || 0}</td>
                           <td className="py-3.5 px-4 text-right font-mono font-bold text-midnight_text dark:text-white">
                             ₹{(student.eventValuation || 1000000).toLocaleString("en-IN")}
@@ -1975,13 +1978,15 @@ export default function EventOrganizerControlPanel() {
                           <td className="py-3.5 px-4 text-center">
                             <button
                               onClick={() => openTradeAudit(student)}
-                              className="bg-primary/10 hover:bg-primary/20 text-primary px-3 py-1.5 rounded-xl text-xs font-bold transition border border-primary/20"
+                              disabled={!student.userId || student.accountAvailable === false}
+                              className="bg-primary/10 hover:bg-primary/20 text-primary px-3 py-1.5 rounded-xl text-xs font-bold transition border border-primary/20 disabled:opacity-40 disabled:cursor-not-allowed"
                             >
                               Inspect Audit
                             </button>
                             <button
                               onClick={() => removeParticipant(student)}
-                              className="ml-2 bg-red-500/10 hover:bg-red-500/20 text-red-500 px-3 py-1.5 rounded-xl text-xs font-bold transition border border-red-500/20"
+                              disabled={!student.userId || student.accountAvailable === false}
+                              className="ml-2 bg-red-500/10 hover:bg-red-500/20 text-red-500 px-3 py-1.5 rounded-xl text-xs font-bold transition border border-red-500/20 disabled:opacity-40 disabled:cursor-not-allowed"
                             >
                               Remove
                             </button>
