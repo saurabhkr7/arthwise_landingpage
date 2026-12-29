@@ -8,6 +8,7 @@ import EventSchedulePanel from "@/features/organizer-dashboard/components/EventS
 import EventSessionStatus from "@/features/organizer-dashboard/components/EventSessionStatus";
 import MarketSourceBadge from "@/features/organizer-dashboard/components/MarketSourceBadge";
 import { useOrganizerParticipants } from "@/features/organizer-dashboard/hooks/useOrganizerParticipants";
+import OrganizerBrandLogo from "@/components/Organizer/OrganizerBrandLogo";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "https://api.arthhwise.com/api";
 
@@ -787,6 +788,18 @@ export default function EventOrganizerControlPanel() {
       {/* Top Navigation Header */}
       <header className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-start md:items-center pb-6 border-b border-grey/10 dark:border-white/10 gap-4">
         <div>
+          {(eventData?.sponsorLogoUrl || eventData?.sponsorLogoDarkUrl) && (
+            <div className="mb-3">
+              <OrganizerBrandLogo
+                apiBaseUrl={API_BASE_URL}
+                sponsorLogoUrl={eventData?.sponsorLogoUrl}
+                sponsorLogoDarkUrl={eventData?.sponsorLogoDarkUrl}
+                alt={eventData?.sponsorName || eventData?.title || "Organizer Logo"}
+                surfaceTone="auto"
+                size="lg"
+              />
+            </div>
+          )}
           <div className="flex items-center gap-3">
             <span className="inline-flex items-center gap-1 text-xs font-extrabold tracking-widest text-green-500 uppercase bg-green-500/10 px-3 py-1 rounded-full border border-green-500/20">
               <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
@@ -1010,7 +1023,7 @@ export default function EventOrganizerControlPanel() {
           ) : null}
         </section>
 
-        {/* Allowed Asset Classes Quick-Edit */}
+        {/* Allowed Asset Classes Quick-Edit (hidden from organizer UI until next product discussion)
         <div className="bg-white dark:bg-darkHeroBg border border-amber-500/20 rounded-2xl p-5 shadow-xl mb-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
@@ -1043,6 +1056,7 @@ export default function EventOrganizerControlPanel() {
           </div>
           {assetSaveMsg && <p className="text-xs mt-3 font-semibold">{assetSaveMsg}</p>}
         </div>
+        */}
 
         <div className="bg-white dark:bg-darkHeroBg border border-primary/20 rounded-2xl p-5 shadow-xl mb-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">

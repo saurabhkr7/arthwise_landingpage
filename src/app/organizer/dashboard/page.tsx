@@ -10,6 +10,7 @@ import {
 } from "@/lib/organizerCache";
 import { useOrganizerEvents } from "@/features/organizer-dashboard/hooks/useOrganizerEvents";
 import { formatScheduleDateTime } from "@/features/organizer-dashboard/utils/eventSchedule";
+import OrganizerBrandLogo from "@/components/Organizer/OrganizerBrandLogo";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "https://api.arthhwise.com/api";
 
@@ -235,6 +236,8 @@ export default function OrganizerDashboard() {
     }
   };
 
+  const primaryBrandEvent = events.find((ev) => ev?.sponsorLogoUrl || ev?.sponsorLogoDarkUrl) || null;
+
   return (
     <div className="min-h-screen bg-heroBg dark:bg-darkmode text-midnight_text dark:text-white p-6 pt-28 font-sans transition-colors duration-300">
       <div className="max-w-7xl mx-auto space-y-8">
@@ -242,6 +245,18 @@ export default function OrganizerDashboard() {
         {/* Header Block */}
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center pb-6 border-b border-grey/10 dark:border-white/10 gap-4">
           <div>
+            {primaryBrandEvent && (
+              <div className="mb-3">
+                <OrganizerBrandLogo
+                  apiBaseUrl={API_BASE_URL}
+                  sponsorLogoUrl={primaryBrandEvent.sponsorLogoUrl}
+                  sponsorLogoDarkUrl={primaryBrandEvent.sponsorLogoDarkUrl}
+                  alt={primaryBrandEvent.sponsorName || "Organizer Brand"}
+                  surfaceTone="auto"
+                  size="md"
+                />
+              </div>
+            )}
             <div className="flex items-center gap-2">
               <span className="inline-flex items-center gap-1 text-xs font-bold tracking-widest text-primary uppercase bg-primary/10 px-3 py-1 rounded-full border border-primary/20">
                 <Icon icon="solar:shield-user-bold" width="14" height="14" />
@@ -341,13 +356,25 @@ export default function OrganizerDashboard() {
                 className="bg-white dark:bg-darkHeroBg border border-grey/10 dark:border-white/10 rounded-3xl overflow-hidden flex flex-col justify-between shadow-xl hover:border-primary/40 transition duration-300"
               >
                 {/* Banner Header image representation */}
-                <div className="h-36 bg-slate-900 relative overflow-hidden">
+                <div className="h-40 bg-slate-900 relative overflow-hidden">
                   {event.bannerImageUrl ? (
-                    <img src={event.bannerImageUrl} alt="event banner" className="w-full h-full object-cover opacity-60" />
+                    <img src={event.bannerImageUrl} alt="event banner" className="w-full h-full object-cover opacity-55" />
                   ) : (
                     <div className="w-full h-full bg-gradient-to-r from-slate-900 to-slate-800" />
                   )}
-                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/40 to-transparent" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/55 to-slate-950/20" />
+                  {(event.sponsorLogoUrl || event.sponsorLogoDarkUrl) && (
+                    <div className="absolute top-3.5 left-4 z-10">
+                      <OrganizerBrandLogo
+                        apiBaseUrl={API_BASE_URL}
+                        sponsorLogoUrl={event.sponsorLogoUrl}
+                        sponsorLogoDarkUrl={event.sponsorLogoDarkUrl}
+                        alt={event.sponsorName || event.title}
+                        surfaceTone="dark"
+                        size="sm"
+                      />
+                    </div>
+                  )}
                   <div className="absolute bottom-4 left-4 right-4">
                     <span className={`text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full border ${
                       event.status === "LIVE"
