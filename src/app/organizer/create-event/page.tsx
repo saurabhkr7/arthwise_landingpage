@@ -6,6 +6,7 @@ import { Icon } from "@iconify/react";
 import { invalidateOrganizerDashboardCache } from "@/lib/organizerCache";
 import { clearScheduleCap } from "@/features/organizer-dashboard/utils/eventSchedule";
 import EventProgramEditor, { type EventProgramSessionDraft } from "@/components/Organizer/EventProgramEditor";
+import EventLogoUploader from "@/components/Organizer/EventLogoUploader";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "https://api.arthhwise.com/api";
 
@@ -36,6 +37,8 @@ function CreateOrEditEventForm() {
   // Create / Edit Event Form States
   const [title, setTitle] = useState("");
   const [sponsorName, setSponsorName] = useState("");
+  const [sponsorLogoUrl, setSponsorLogoUrl] = useState("");
+  const [sponsorLogoDarkUrl, setSponsorLogoDarkUrl] = useState("");
   const [bannerImageUrl, setBannerImageUrl] = useState(PRESET_BANNERS[0].url);
   const [bannerBgColor, setBannerBgColor] = useState("#0F172A");
   const [bannerTextColor, setBannerTextColor] = useState("#38BDF8");
@@ -126,6 +129,8 @@ function CreateOrEditEventForm() {
         setEventProgramLoadFailed(false);
         setTitle(ev.title || "");
         setSponsorName(ev.sponsorName || "");
+        setSponsorLogoUrl(ev.sponsorLogoUrl || "");
+        setSponsorLogoDarkUrl(ev.sponsorLogoDarkUrl || "");
         setBannerImageUrl(ev.bannerImageUrl || PRESET_BANNERS[0].url);
         setBannerBgColor(ev.bannerBgColor || "#0F172A");
         setBannerTextColor(ev.bannerTextColor || "#38BDF8");
@@ -378,6 +383,8 @@ function CreateOrEditEventForm() {
       const payload: any = {
         title: title.trim(),
         sponsorName: sponsorName.trim(),
+        sponsorLogoUrl: sponsorLogoUrl.trim(),
+        sponsorLogoDarkUrl: sponsorLogoDarkUrl.trim(),
         bannerImageUrl,
         bannerBgColor,
         bannerTextColor,
@@ -710,6 +717,18 @@ function CreateOrEditEventForm() {
               className="w-full bg-gray-50 dark:bg-slate-900 border border-grey/20 dark:border-white/10 rounded-xl px-4 py-3 text-sm text-midnight_text dark:text-white focus:outline-none focus:border-primary transition"
             />
           </div>
+
+          {/* Organizer Brand Logo */}
+          <EventLogoUploader
+            apiBaseUrl={API_BASE_URL}
+            token={token}
+            title={title}
+            sponsorName={sponsorName}
+            sponsorLogoUrl={sponsorLogoUrl}
+            sponsorLogoDarkUrl={sponsorLogoDarkUrl}
+            onChangePrimary={setSponsorLogoUrl}
+            onChangeDark={setSponsorLogoDarkUrl}
+          />
 
           {/* Banner Selector */}
           <div>
